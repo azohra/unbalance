@@ -77,9 +77,8 @@ update_display() {
 check_disk_space() {
     local available
     available=$(df -Pk "$largest_disk" | awk 'NR == 2 { print $4 }')
-    if [ "$available" -lt "$data_to_move" ]; then
-        die "Not enough space on $largest_disk. Required: $(human "$data_to_move"), Available: $(human "$available")"
-    fi
+    [ "$available" -ge "$data_to_move" ] ||
+        die "Not enough space on $largest_disk. Required: $(human "$data_to_move"), Available: $(human "${available:-0}")"
 }
 
 confirm_action() {
@@ -141,8 +140,11 @@ move_files() {
         log "Removed $removed empty directories from $disk"
 
         if [ -e "$disk/$target_path" ]; then
-            leftover=$(find "$disk/$target_path" ! -type d)
-            die "Files left on $disk also exist on $largest_disk; resolve them by hand:"$'\n'"$leftover"
+            log "❌ Files left on $disk also exist on $largest_disk; resolve them by hand:"
+            while IFS= read -r leftover; do
+                log "  $leftover"
+            done < <(find "$disk/$target_path" ! -type d)
+            exit 1
         fi
     done
 
