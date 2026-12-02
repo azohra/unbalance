@@ -1,0 +1,20 @@
+[tools]
+bats = "latest"
+"conda:rsync" = "latest"
+shellcheck = "latest"
+
+[tasks."check:tasks"]
+description = "Every task definition is valid"
+run = "mise tasks validate"
+
+[tasks."check:lint"]
+description = "Shell scripts pass shellcheck"
+run = "shellcheck unbalance.sh test/*.bats"
+
+[tasks."check:test"]
+description = "A run never loses a file"
+run = "bats test"
+
+[tasks.check]
+description = "Everything that must pass before merge"
+depends = ["check:tasks", "check:lint", "check:test"]
