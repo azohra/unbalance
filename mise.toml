@@ -1,7 +1,7 @@
 [tools]
-bats = "latest"
-"conda:rsync" = "latest"
-shellcheck = "latest"
+bats = "1.14.0"
+"conda:rsync" = "3.5.2"
+shellcheck = "0.12.0"
 
 [tasks."check:tasks"]
 description = "Every task definition is valid"
